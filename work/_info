@@ -1,0 +1,148 @@
+m255
+K4
+z2
+13
+!s112 1.1
+!i10d 8192
+!i10e 25
+!i10f 100
+cModel Technology
+Z0 dC:/Users/Kartik/Desktop/Digital_pll_modelsim
+vdpll_dco
+Z1 DXx6 sv_std 3 std 0 22 AD7iAPLo6nTIKk<N0eo=D3
+Z2 !s110 1775633452
+!i10b 1
+!s100 H6Cd2kfY97;7DUoW7Qoi>1
+I]^WY9oXXDz673@?J=E6ea1
+Z3 VDg1SIo80bB@j0V0VzS_@n1
+!s105 dpll_dco_sv_unit
+S1
+R0
+w1775633386
+8dpll_dco.sv
+Fdpll_dco.sv
+L0 1
+Z4 OV;L;10.5b;63
+r1
+!s85 0
+31
+Z5 !s108 1775633452.000000
+Z6 !s107 dpll_top.sv|dpll_pfd.sv|dpll_loop_filter.sv|dpll_lock_detect.sv|dpll_divider.sv|dpll_dco.sv|
+Z7 !s90 -reportprogress|300|dpll_dco.sv|dpll_divider.sv|dpll_lock_detect.sv|dpll_loop_filter.sv|dpll_pfd.sv|dpll_top.sv|
+!i113 1
+Z8 tCvgOpt 0
+vdpll_divider
+R1
+R2
+!i10b 1
+!s100 MoKCFK4[aW<6lB6M@F;PE0
+IJRDe:@<6LTac_mLz`70520
+R3
+!s105 dpll_divider_sv_unit
+S1
+R0
+w1775633050
+8dpll_divider.sv
+Fdpll_divider.sv
+L0 1
+R4
+r1
+!s85 0
+31
+R5
+R6
+R7
+!i113 1
+R8
+vdpll_lock_detect
+R1
+R2
+!i10b 1
+!s100 WShAAJ1Bm:gPhP??Cf1VF0
+I_MI:_]QQnFZ`TCcnNO2O43
+R3
+!s105 dpll_lock_detect_sv_unit
+S1
+R0
+w1775633115
+8dpll_lock_detect.sv
+Fdpll_lock_detect.sv
+L0 1
+R4
+r1
+!s85 0
+31
+R5
+R6
+R7
+!i113 1
+R8
+vdpll_loop_filter
+R1
+R2
+!i10b 1
+!s100 DhZ6]K?S1f4gT75>cQ5C_2
+IAbdJNl5V02k]b1Nk6FUSL3
+R3
+!s105 dpll_loop_filter_sv_unit
+S1
+R0
+w1775633189
+8dpll_loop_filter.sv
+Fdpll_loop_filter.sv
+L0 1
+R4
+r1
+!s85 0
+31
+R5
+R6
+R7
+!i113 1
+R8
+vdpll_pfd
+R1
+R2
+!i10b 1
+!s100 9ffoUXIIZoNGHHZL3V=l@2
+IR<98_Y[IJ:]CB59m921;O1
+R3
+!s105 dpll_pfd_sv_unit
+S1
+R0
+w1775633274
+8dpll_pfd.sv
+Fdpll_pfd.sv
+L0 1
+R4
+r1
+!s85 0
+31
+R5
+R6
+R7
+!i113 1
+R8
+vdpll_top
+R1
+R2
+!i10b 1
+!s100 N7:80RTALm=WiCS;=i4Zn1
+InmZGKfO^VVd5MIM2TBgYO1
+R3
+!s105 dpll_top_sv_unit
+S1
+R0
+w1775633331
+8dpll_top.sv
+Fdpll_top.sv
+L0 3
+R4
+r1
+!s85 0
+31
+R5
+R6
+R7
+!i113 1
+R8

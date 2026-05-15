@@ -1,0 +1,35 @@
+module dpll_divider (
+    input  logic sys_clk,
+    input  logic rst_n,
+    input  logic enable,
+    input  logic out_clk,
+    input  logic [7:0] div_ratio,
+    output logic fb_clk
+);
+
+    logic out_clk_d;
+    logic [7:0] count;
+
+    always_ff @(posedge sys_clk or negedge rst_n) begin
+        if (!rst_n) begin
+            out_clk_d <= 1'b0;
+            count     <= 8'd0;
+            fb_clk    <= 1'b0;
+        end else if (enable) begin
+            out_clk_d <= out_clk;
+            
+            // Detect rising edge of generated clock
+            if (out_clk && !out_clk_d) begin
+                // Divide by N logic (toggle flip-flop makes it N*2 if not careful)
+                // This implements a standard pulse generation at divide ratio
+                if (count >= (div_ratio - 1)) begin
+                    count  <= 8'd0;
+                    fb_clk <= ~fb_clk; 
+                end else begin
+                    count  <= count + 1'b1;
+                end
+            end
+        end
+    end
+
+endmodule

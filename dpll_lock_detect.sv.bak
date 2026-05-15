@@ -1,0 +1,32 @@
+module dpll_lock_detect #(
+    parameter int THRESHOLD = 255
+)(
+    input  logic sys_clk,
+    input  logic rst_n,
+    input  logic enable,
+    input  logic signed [2:0] pfd_error,
+    output logic lock
+);
+
+    logic [15:0] lock_counter;
+
+    always_ff @(posedge sys_clk or negedge rst_n) begin
+        if (!rst_n) begin
+            lock_counter <= 16'd0;
+            lock         <= 1'b0;
+        end else if (enable) begin
+            if (pfd_error == 3'sd0) begin
+                if (lock_counter < THRESHOLD) begin
+                    lock_counter <= lock_counter + 1'b1;
+                end else begin
+                    lock <= 1'b1; // Stable, assert lock
+                end
+            end else begin
+                // Drop lock immediately if error spikes, or configure for leaky bucket
+                if (lock_counter > 0) lock_counter <= lock_counter - 1'b1;
+                else lock <= 1'b0; 
+            end
+        end
+    end
+
+endmodule

@@ -1,0 +1,107 @@
+`timescale 1ns / 1ps
+
+module dpll_top #(
+    parameter int ACC_WIDTH     = 32,
+    parameter int CTRL_WIDTH    = 16,
+    parameter int LOCK_THRESH   = 255,  // Cycles to assert lock
+    parameter logic [ACC_WIDTH-1:0] NOMINAL_FREQ = 32'd429496729 // Default center freq word
+)(
+    input  logic sys_clk,       // High-speed system/oversampling clock
+    input  logic ref_clk,       // Reference clock to lock to
+    input  logic rst_n,         // Active-low asynchronous reset
+    input  logic enable,        // DPLL enable
+    input  logic [7:0] div_ratio, // Programmable feedback divider ratio
+    
+    // Loop Filter Parameters
+    input  logic signed [15:0] kp, // Proportional gain
+    input  logic signed [15:0] ki, // Integral gain
+    
+    output logic out_clk,       // Output generated clock
+    output logic lock           // Lock status indicator
+);
+
+    // Internal interconnections
+    logic ref_edge;
+    logic fb_edge;
+    logic signed [2:0] pfd_error;
+    logic signed [CTRL_WIDTH-1:0] dco_ctrl;
+    logic fb_clk;
+
+    // --- Reference Clock Synchronizer & Edge Detector ---
+    logic [2:0] ref_sync;
+    always_ff @(posedge sys_clk or negedge rst_n) begin
+        if (!rst_n) begin
+            ref_sync <= 3'b000;
+            ref_edge <= 1'b0;
+        end else if (enable) begin
+            ref_sync <= {ref_sync[1:0], ref_clk};
+            ref_edge <= ref_sync[1] & ~ref_sync[2]; // Rising edge pulse
+        end
+    end
+
+    // --- Feedback Clock Edge Detector ---
+    logic [2:0] fb_sync;
+    always_ff @(posedge sys_clk or negedge rst_n) begin
+        if (!rst_n) begin
+            fb_sync <= 3'b000;
+            fb_edge <= 1'b0;
+        end else if (enable) begin
+            fb_sync <= {fb_sync[1:0], fb_clk};
+            fb_edge <= fb_sync[1] & ~fb_sync[2]; // Rising edge pulse
+        end
+    end
+
+    // Module Instantiations
+    dpll_pfd u_pfd (
+        .sys_clk    (sys_clk),
+        .rst_n      (rst_n),
+        .enable     (enable),
+        .ref_edge   (ref_edge),
+        .fb_edge    (fb_edge),
+        .error      (pfd_error)
+    );
+
+    dpll_loop_filter #(
+        .CTRL_WIDTH (CTRL_WIDTH)
+    ) u_dlf (
+        .sys_clk    (sys_clk),
+        .rst_n      (rst_n),
+        .enable     (enable),
+        .error      (pfd_error),
+        .kp         (kp),
+        .ki         (ki),
+        .dco_ctrl   (dco_ctrl)
+    );
+
+    dpll_dco #(
+        .ACC_WIDTH  (ACC_WIDTH),
+        .CTRL_WIDTH (CTRL_WIDTH)
+    ) u_dco (
+        .sys_clk    (sys_clk),
+        .rst_n      (rst_n),
+        .enable     (enable),
+        .nom_freq   (NOMINAL_FREQ),
+        .dco_ctrl   (dco_ctrl),
+        .out_clk    (out_clk)
+    );
+
+    dpll_divider u_div (
+        .sys_clk    (sys_clk),
+        .rst_n      (rst_n),
+        .enable     (enable),
+        .out_clk    (out_clk),
+        .div_ratio  (div_ratio),
+        .fb_clk     (fb_clk)
+    );
+
+    dpll_lock_detect #(
+        .THRESHOLD  (LOCK_THRESH)
+    ) u_lock_detect (
+        .sys_clk    (sys_clk),
+        .rst_n      (rst_n),
+        .enable     (enable),
+        .pfd_error  (pfd_error),
+        .lock       (lock)
+    );
+
+endmodule

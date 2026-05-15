@@ -1,0 +1,36 @@
+module dpll_pfd (
+    input  logic sys_clk,
+    input  logic rst_n,
+    input  logic enable,
+    input  logic ref_edge,
+    input  logic fb_edge,
+    output logic signed [2:0] error // Output error: +1 (Speed up), -1 (Slow down), 0 (Hold)
+);
+
+    logic up, down;
+
+    // Standard UP/DOWN pulse generation
+    always_ff @(posedge sys_clk or negedge rst_n) begin
+        if (!rst_n) begin
+            up   <= 1'b0;
+            down <= 1'b0;
+        end else if (enable) begin
+            if (ref_edge) up <= 1'b1;
+            if (fb_edge)  down <= 1'b1;
+            
+            // Reset state (avoids dead zone by allowing simultaneous 1-cycle overlap)
+            if (up && down) begin
+                up   <= 1'b0;
+                down <= 1'b0;
+            end
+        end
+    end
+
+    // Convert UP/DOWN to signed mathematical error for the filter
+    always_comb begin
+        if (up && !down)      error = 3'sd1;
+        else if (!up && down) error = -3'sd1;
+        else                  error = 3'sd0;
+    end
+
+endmodule
